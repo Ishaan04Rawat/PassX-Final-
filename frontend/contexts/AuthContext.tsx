@@ -161,9 +161,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const result = await signInWithPopup(auth, googleProvider);
       await syncUserWithBackend(result.user);
     } catch (error: any) {
-      if (error.code !== 'auth/popup-closed-by-user') {
-        throw error;
+      if (error.code === 'auth/popup-closed-by-user') {
+        return; // User closed popup, don't throw error
       }
+      if (error.code === 'auth/account-exists-with-different-credential') {
+        const email = error.customData?.email;
+        throw new Error(
+          `An account with ${email} already exists. Please sign in with email/password or the original sign-in method you used.`
+        );
+      }
+      throw error;
     }
   };
 
@@ -172,9 +179,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const result = await signInWithPopup(auth, facebookProvider);
       await syncUserWithBackend(result.user);
     } catch (error: any) {
-      if (error.code !== 'auth/popup-closed-by-user') {
-        throw error;
+      if (error.code === 'auth/popup-closed-by-user') {
+        return; // User closed popup, don't throw error
       }
+      if (error.code === 'auth/account-exists-with-different-credential') {
+        const email = error.customData?.email;
+        throw new Error(
+          `An account with ${email} already exists. Please sign in with email/password or the original sign-in method you used.`
+        );
+      }
+      throw error;
     }
   };
 
@@ -183,9 +197,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const result = await signInWithPopup(auth, githubProvider);
       await syncUserWithBackend(result.user);
     } catch (error: any) {
-      if (error.code !== 'auth/popup-closed-by-user') {
-        throw error;
+      if (error.code === 'auth/popup-closed-by-user') {
+        return; // User closed popup, don't throw error
       }
+      if (error.code === 'auth/account-exists-with-different-credential') {
+        const email = error.customData?.email;
+        throw new Error(
+          `An account with ${email} already exists. Please sign in with email/password or the original sign-in method you used.`
+        );
+      }
+      throw error;
     }
   };
 
