@@ -11,6 +11,8 @@ import {
   GoogleAuthProvider,
   FacebookAuthProvider,
   GithubAuthProvider,
+  linkWithPopup,
+  fetchSignInMethodsForEmail,
 } from 'firebase/auth';
 import { auth, googleProvider, facebookProvider, githubProvider } from '@/lib/firebase';
 import axios from 'axios';
@@ -166,9 +168,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       if (error.code === 'auth/account-exists-with-different-credential') {
         const email = error.customData?.email;
-        throw new Error(
-          `An account with ${email} already exists. Please sign in with email/password or the original sign-in method you used.`
-        );
+        const pendingCredential = error.credential;
+        
+        // If user is already signed in, try to link the account
+        if (auth.currentUser) {
+          try {
+            await linkWithPopup(auth.currentUser, googleProvider);
+            await syncUserWithBackend(auth.currentUser);
+            return; // Successfully linked, don't throw error
+          } catch (linkError: any) {
+            throw new Error(
+              `An account with ${email} already exists. Please sign in with email/password first, then you can link your Google account from your profile.`
+            );
+          }
+        }
+        
+        // Check what sign-in methods are available
+        try {
+          const methods = await fetchSignInMethodsForEmail(auth, email);
+          if (methods.includes('password')) {
+            throw new Error(
+              `An account with ${email} already exists. Please sign in with your email and password first. After signing in, you can link your Google account from your profile settings.`
+            );
+          } else {
+            throw new Error(
+              `An account with ${email} already exists. Please sign in with the original method you used (${methods[0] || 'email/password'}).`
+            );
+          }
+        } catch (methodError: any) {
+          // If we can't fetch methods, use generic message
+          throw new Error(
+            `An account with ${email} already exists. Please sign in with email/password or the original sign-in method you used.`
+          );
+        }
       }
       throw error;
     }
@@ -184,9 +216,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       if (error.code === 'auth/account-exists-with-different-credential') {
         const email = error.customData?.email;
-        throw new Error(
-          `An account with ${email} already exists. Please sign in with email/password or the original sign-in method you used.`
-        );
+        
+        // If user is already signed in, try to link the account
+        if (auth.currentUser) {
+          try {
+            await linkWithPopup(auth.currentUser, facebookProvider);
+            await syncUserWithBackend(auth.currentUser);
+            return; // Successfully linked, don't throw error
+          } catch (linkError: any) {
+            throw new Error(
+              `An account with ${email} already exists. Please sign in with email/password first, then you can link your Facebook account from your profile.`
+            );
+          }
+        }
+        
+        // Check what sign-in methods are available
+        try {
+          const methods = await fetchSignInMethodsForEmail(auth, email);
+          if (methods.includes('password')) {
+            throw new Error(
+              `An account with ${email} already exists. Please sign in with your email and password first. After signing in, you can link your Facebook account from your profile settings.`
+            );
+          } else {
+            throw new Error(
+              `An account with ${email} already exists. Please sign in with the original method you used (${methods[0] || 'email/password'}).`
+            );
+          }
+        } catch (methodError: any) {
+          throw new Error(
+            `An account with ${email} already exists. Please sign in with email/password or the original sign-in method you used.`
+          );
+        }
       }
       throw error;
     }
@@ -202,9 +262,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       if (error.code === 'auth/account-exists-with-different-credential') {
         const email = error.customData?.email;
-        throw new Error(
-          `An account with ${email} already exists. Please sign in with email/password or the original sign-in method you used.`
-        );
+        
+        // If user is already signed in, try to link the account
+        if (auth.currentUser) {
+          try {
+            await linkWithPopup(auth.currentUser, githubProvider);
+            await syncUserWithBackend(auth.currentUser);
+            return; // Successfully linked, don't throw error
+          } catch (linkError: any) {
+            throw new Error(
+              `An account with ${email} already exists. Please sign in with email/password first, then you can link your GitHub account from your profile.`
+            );
+          }
+        }
+        
+        // Check what sign-in methods are available
+        try {
+          const methods = await fetchSignInMethodsForEmail(auth, email);
+          if (methods.includes('password')) {
+            throw new Error(
+              `An account with ${email} already exists. Please sign in with your email and password first. After signing in, you can link your GitHub account from your profile settings.`
+            );
+          } else {
+            throw new Error(
+              `An account with ${email} already exists. Please sign in with the original method you used (${methods[0] || 'email/password'}).`
+            );
+          }
+        } catch (methodError: any) {
+          throw new Error(
+            `An account with ${email} already exists. Please sign in with email/password or the original sign-in method you used.`
+          );
+        }
       }
       throw error;
     }
